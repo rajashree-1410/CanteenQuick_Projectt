@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Canteen Quick | College Food Ordering</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" onclick="showPage('home')"><span class="brand-mark">CQ</span><span>Canteen <b>Quick</b></span></a>
+    <nav id="mainNav">
+      <button class="nav-link active" data-page="home" onclick="showPage('home')">Home</button>
+      <button class="nav-link" data-page="menu" onclick="showPage('menu')">Menu</button>
+      <button class="nav-link" data-page="orders" onclick="showPage('orders')">My Orders</button>
+    </nav>
+    <div class="header-actions">
+      <button class="cart-button" onclick="showPage('cart')">Cart <span id="cartCount">0</span></button>
+      <button id="accountButton" class="account-button" onclick="handleAccount()">Login</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="homePage" class="page">
+      <div class="hero">
+        <div class="hero-copy">
+          <span class="eyebrow">YOUR CAMPUS. YOUR FOOD. YOUR TIME.</span>
+          <h1>Good food.<br><span>No waiting.</span></h1>
+          <p>Order your campus favourites in a few clicks. Skip the queue and make your break count.</p>
+          <button class="primary-button" onclick="showPage('menu')">Explore menu <span>→</span></button>
+          <div class="hero-note"><span class="dot"></span> Quick ordering for busy college days</div>
+        </div>
+        <div class="hero-art">
+          <div class="hero-circle"></div>
+          <div class="hero-food">🍔</div>
+          <div class="floating-card"><span>⭐</span><div><b>Fresh & tasty</b><small>Made for your break</small></div></div>
+          <div class="floating-price">From <b>₹40</b></div>
+        </div>
+      </div>
+      <div class="section-heading">
+        <div><span class="eyebrow">A LITTLE SOMETHING FOR EVERYONE</span><h2>Popular picks</h2></div>
+        <button class="text-button" onclick="showPage('menu')">View full menu →</button>
+      </div>
+      <div id="popularFoods" class="food-grid"></div>
+      <div class="how-strip">
+        <div><span>01</span><b>Choose your food</b><small>Browse the canteen menu</small></div>
+        <div><span>02</span><b>Place your order</b><small>Add items to your cart</small></div>
+        <div><span>03</span><b>Pick it up</b><small>Check your order status</small></div>
+      </div>
+    </section>
+
+    <section id="menuPage" class="page hidden">
+      <div class="page-heading"><span class="eyebrow">MADE FOR YOUR CRAVINGS</span><h1>Explore the menu</h1><p>Find something delicious for your next college break.</p></div>
+      <div class="menu-tools">
+        <input id="searchInput" type="search" placeholder="Search food..." oninput="renderMenu()">
+        <div id="categoryFilters" class="filters"></div>
+      </div>
+      <div id="menuFoods" class="food-grid"></div>
+    </section>
+
+    <section id="cartPage" class="page hidden">
+      <div class="page-heading"><span class="eyebrow">ALMOST THERE</span><h1>Your cart</h1><p>Review your items before placing your order.</p></div>
+      <div class="cart-layout">
+        <div id="cartItems" class="cart-items panel"></div>
+        <aside class="summary panel">
+          <h2>Order summary</h2>
+          <div class="summary-line"><span>Subtotal</span><b id="subtotal">₹0</b></div>
+          <div class="summary-line"><span>Pickup fee</span><b>Free</b></div>
+          <div class="summary-total"><span>Total</span><b id="cartTotal">₹0</b></div>
+          <button class="primary-button full" onclick="checkout()">Place order</button>
+          <p class="muted tiny">Demo project: no real payment is collected.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="ordersPage" class="page hidden">
+      <div class="page-heading"><span class="eyebrow">YOUR FOOD JOURNEY</span><h1>My orders</h1><p>Keep an eye on your latest orders.</p></div>
+      <div id="myOrders" class="order-list"></div>
+    </section>
+
+    <section id="adminPage" class="page hidden">
+      <div class="admin-heading"><div><span class="eyebrow">CANTEEN CONTROL CENTRE</span><h1>Admin dashboard</h1><p>Manage menu items and student orders.</p></div><button class="outline-button" onclick="logout()">Log out</button></div>
+      <div id="adminStats" class="stats-grid"></div>
+      <div class="admin-columns">
+        <div class="panel admin-panel">
+          <div class="panel-title"><div><span class="eyebrow">MENU MANAGEMENT</span><h2>Food items</h2></div><button class="primary-button compact" onclick="openFoodForm()">+ Add food</button></div>
+          <div id="adminFoods"></div>
+        </div>
+        <div class="panel admin-panel">
+          <div class="panel-title"><div><span class="eyebrow">ORDER MANAGEMENT</span><h2>Recent orders</h2></div></div>
+          <div id="adminOrders"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer><div class="brand"><span class="brand-mark">CQ</span><span>Canteen <b>Quick</b></span></div><p>Made for easier campus breaks. © 2026 Canteen Quick</p></footer>
+
+  <div id="authModal" class="modal hidden">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeModal('authModal')">×</button>
+      <span class="eyebrow">WELCOME TO CANTEEN QUICK</span>
+      <h2 id="authTitle">Student login</h2>
+      <div class="auth-tabs"><button id="loginTab" class="selected" onclick="setAuthMode('login')">Login</button><button id="registerTab" onclick="setAuthMode('register')">Create account</button></div>
+      <form id="authForm" onsubmit="submitAuth(event)">
+        <label id="nameLabel" class="hidden">Full name<input id="authName" type="text" placeholder="Your name"></label>
+        <label>Email address<input id="authEmail" type="email" required placeholder="student@college.com"></label>
+        <label>Password<input id="authPassword" type="password" required minlength="4" placeholder="Enter password"></label>
+        <p id="authMessage" class="form-message"></p>
+        <button class="primary-button full" id="authSubmit">Login</button>
+      </form>
+      <p class="demo-hint">Admin demo: <b>admin@canteen.com</b> / <b>admin123</b></p>
+    </div>
+  </div>
+
+  <div id="foodModal" class="modal hidden">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeModal('foodModal')">×</button>
+      <span class="eyebrow">MENU MANAGEMENT</span><h2 id="foodFormTitle">Add food item</h2>
+      <form onsubmit="saveFood(event)">
+        <input id="foodId" type="hidden">
+        <label>Food name<input id="foodName" required placeholder="e.g. Veg sandwich"></label>
+        <label>Category<select id="foodCategory"><option>Snacks</option><option>Meals</option><option>Drinks</option><option>Desserts</option></select></label>
+        <label>Price (₹)<input id="foodPrice" type="number" min="1" required placeholder="50"></label>
+        <label>Image URL<input id="foodImage" placeholder="https://... (optional)"></label>
+        <button class="primary-button full">Save food item</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="script.js"></script>
+</body>
+</html>
